@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Chửa Trứng - TEAMDRCAT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+            scroll-behavior: smooth;
+        }
+        .quiz-container {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05), 0 6px 6px rgba(0, 0, 0, 0.07);
+            transition: all 0.3s ease;
+        }
+        .quiz-option {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+        .quiz-option:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .quiz-option input[type="radio"] {
+            margin-right: 1rem;
+            width: 1.25rem;
+            height: 1.25rem;
+            accent-color: #3b82f6;
+        }
+        .submit-btn {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 10px rgba(59, 130, 246, 0.3);
+        }
+        .watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 5rem;
+            font-weight: 900;
+            color: #e2e8f0;
+            opacity: 0.8;
+            transform: rotate(-15deg);
+            pointer-events: none;
+            user-select: none;
+            z-index: 1000;
+        }
+        .correct-answer {
+            background-color: #dcfce7; /* Green 100 */
+            border-color: #22c55e; /* Green 500 */
+        }
+        .incorrect-answer {
+            background-color: #fee2e2; /* Red 100 */
+            border-color: #ef4444; /* Red 500 */
+        }
+        .user-choice::after {
+            content: '(Lựa chọn của bạn)';
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #4b5563;
+            margin-left: 1rem;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl" id="top-container">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-700">🩺 ÔN TẬP CÙNG TEAMDRCAT</h1>
+            <p class="text-blue-500 font-semibold mt-2">CHỦ ĐỀ: CHỬA TRỨNG</p>
+        </header>
+
+        <main id="quiz-wrapper" class="quiz-container p-6 md:p-8">
+            <div id="quiz-form"></div>
+            <div class="text-center mt-8">
+                <button id="submit-btn" class="submit-btn text-lg w-full md:w-auto">Nộp bài</button>
+            </div>
+        </main>
+        
+        <div id="results-wrapper" class="quiz-container p-6 md:p-8 mt-8 hidden">
+            <h2 class="text-2xl font-bold text-center mb-4">Kết quả bài làm</h2>
+            <p id="score-text" class="text-center text-xl font-semibold bg-blue-100 text-blue-700 p-4 rounded-lg mb-8"></p>
+            <div id="results-details"></div>
+            <div class="text-center mt-8">
+                <button id="retry-btn" class="submit-btn text-lg w-full md:w-auto">Làm lại</button>
+            </div>
+        </div>
+
+        <footer class="text-center mt-12">
+            <p class="font-bold text-gray-600">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            // I. Câu hỏi mức độ nhớ lại
+            { question: "Chọn câu SAI, tiêu chuẩn chẩn đoán thai trứng có nguy cơ cao gồm:", options: ["Tuổi mẹ lớn hơn 40.", "Nang hoàng tuyến to > 6cm.", "Tử cung to hơn tuổi thai.", "β-hCG > 100.000mIU/mL.", "Thai kỳ trước là thai lưu."], answer: "Thai kỳ trước là thai lưu.", explanation: "Các yếu tố nguy cơ cao của thai trứng bao gồm tuổi mẹ > 40, nồng độ β-hCG rất cao (> 100.000 mIU/mL), tử cung to hơn tuổi thai và có nang hoàng tuyến lớn (> 6cm). Tiền sử thai lưu không phải là một tiêu chuẩn để phân loại nguy cơ cao." },
+            { question: "Chọn câu SAI, bệnh nguyên bào nuôi gồm:", options: ["Thai trứng toàn phần.", "Thai trứng bán phần.", "Ung thư nguyên bào nuôi.", "Thai trứng xâm lấn.", "Trứng trống"], answer: "Trứng trống", explanation: "Bệnh nguyên bào nuôi là một nhóm bệnh lý liên quan đến sự phát triển bất thường của nguyên bào nuôi, bao gồm thai trứng (toàn phần, bán phần, xâm lấn) và ung thư nguyên bào nuôi. Trứng trống (blighted ovum) là tình trạng túi thai không có phôi, không thuộc nhóm bệnh lý này." },
+            { question: "Trong thai trứng bán phần:", options: ["Các mô trứng chỉ chiếm một phần buồng tử cung.", "Luôn luôn có nang hoàng tuyến.", "Vừa có mô nhau bình thường vừa có mô trứng.", "Cường giáp.", "Nguy cơ cao hơn thai trứng toàn phần."], answer: "Vừa có mô nhau bình thường vừa có mô trứng.", explanation: "Đặc điểm của thai trứng bán phần là sự tồn tại song song của các mô nhau thai bình thường và các gai nhau thoái hóa nước thành túi trứng. Thường có phôi thai hoặc một phần thai nhưng sẽ không sống được." },
+            { question: "Chửa trứng bán phần là:", options: ["Khi các nang trứng chỉ chiếm một phần buồng tử cung.", "Khi bên cạnh các nang trứng còn thấy cấu trúc rau thai bình thường.", "Một phần nang trứng chứa dịch loãng, một phần chứa máu.", "Khi thai trứng có kèm theo một nang hoàng tuyến.", "Tất cả các câu trên đều sai."], answer: "Khi bên cạnh các nang trứng còn thấy cấu trúc rau thai bình thường.", explanation: "Đây là định nghĩa chính xác của thai trứng bán phần, phân biệt với thai trứng toàn phần là tình trạng toàn bộ gai nhau đều bị thoái hóa nước." },
+            { question: "Dấu hiệu lâm sàng thường gặp nhất trong chửa trứng là:", options: ["Rong huyết.", "Tử cung lớn hơn so với tuổi thai.", "Dấu hiệu tiền sản giật, sản giật.", "Đau vùng tiểu khung.", "Không thấy thai máy."], answer: "Rong huyết.", explanation: "Rong huyết là triệu chứng sớm và phổ biến nhất, gặp ở hơn 90% các trường hợp. Máu ra thường có màu sô-cô-la, rỉ rả kéo dài, có thể lẫn các túi trứng do sự bong tróc của lớp niêm mạc tử cung." },
+            { question: "Tỷ lệ diễn biến lành tính sau nạo thai trứng vào khoảng:", options: ["10%", "30%", "50%", "60%", "80%"], answer: "80%", explanation: "Khoảng 80% các trường hợp thai trứng sẽ diễn tiến lành tính sau khi nạo hút, với nồng độ β-hCG trở về bình thường. 20% còn lại có thể tiến triển thành bệnh lý nguyên bào nuôi tồn tại (thai trứng xâm lấn hoặc ung thư nguyên bào nuôi)." },
+            { question: "Triệu chứng có giá trị chẩn đoán chắc chắn nhất của chửa trứng là:", options: ["Nghén nặng và kéo dài.", "Tử cung to hơn so với tuổi thai", "Định lượng hCG nước tiểu > 20.000 đơn vị ếch.", "Khám thấy các nang trứng qua lỗ cổ tử cung.", "Siêu âm thấy hình ảnh tuyết rơi."], answer: "Khám thấy các nang trứng qua lỗ cổ tử cung.", explanation: "Việc nhìn thấy hoặc sờ thấy các túi trứng bị bong ra và thoát qua cổ tử cung là dấu hiệu đặc hiệu và chắc chắn nhất, tuy nhiên không phải lúc nào cũng gặp trên lâm sàng." },
+            { question: "Khi nạo hút thai trứng, bệnh phẩm cần gửi đi xét nghiệm giải phẫu bệnh lý là:", options: ["Nang trứng.", "Tổ chức rau thai và thai (nếu có).", "Tổ chức nạo sát với niêm mạc tử cung.", "Chỉ có câu a và b đúng.", "Cả ba câu A, B và C đều đúng."], answer: "Cả ba câu A, B và C đều đúng.", explanation: "Tất cả các mô lấy ra từ buồng tử cung đều cần được gửi đi xét nghiệm GPBL để chẩn đoán xác định loại thai trứng (toàn phần hay bán phần) và đánh giá mức độ tăng sinh của nguyên bào nuôi, giúp tiên lượng nguy cơ biến chứng ác tính." },
+            { question: "Nguy cơ mắc bệnh tương đối của chửa trứng cao nhất ở người phụ nữ mang thai trong độ tuổi:", options: ["15 - 20", "25 - 30", "31 - 35", "> 35"], answer: "> 35", explanation: "Nguy cơ chửa trứng tăng cao ở hai cực của độ tuổi sinh sản: rất trẻ (< 20 tuổi) và lớn tuổi (> 35-40 tuổi), do chất lượng noãn không tốt làm tăng nguy cơ bất thường trong quá trình thụ tinh." },
+            { question: "Triệu chứng lâm sàng thường gặp nhất trong chửa trứng:", options: ["Tăng cân nhanh.", "Nặng mặt buổi sáng", "Nghén nặng", "Rong huyết", "Tiền sản giật."], answer: "Rong huyết", explanation: "Tương tự các câu trên, rong huyết là triệu chứng thường gặp nhất và xuất hiện sớm nhất, là lý do chính khiến bệnh nhân đi khám." },
+            { question: "Câu trả lời nào sau đây là sai về thai trứng:", options: ["Trong chửa trứng toàn phần bề cao tử cung thường lớn hơn tuổi thai.", "Mật độ tử cung thường chắc.", "Tim thai không nghe được.", "Khoảng 25% chửa trứng có nang hoàng tuyến 2 bên.", "Triệu chứng cường giáp gặp trong 10% trường hợp chửa trứng."], answer: "Mật độ tử cung thường chắc.", explanation: "Do buồng tử cung chứa đầy các túi trứng (dịch) nên khi khám, mật độ tử cung thường mềm, không chắc như thai thường." },
+            { question: "Thời gian cần thiết để theo dõi sau nạo trứng:", options: ["3 tháng", "6 tháng", "10 tháng", "16 tháng", "24 tháng"], answer: "24 tháng", explanation: "Theo phác đồ, bệnh nhân cần được theo dõi sát nồng độ β-hCG. Sau khi hCG âm tính, cần tiếp tục theo dõi và ngừa thai hiệu quả trong ít nhất 12-24 tháng để đảm bảo bệnh không tái phát hoặc tiến triển thành ung thư." },
+            { question: "Chọn một câu đúng nhất về thai trứng sau đây:", options: ["Do tổ chức liên kết trong gai rau phát triển quá mức làm phình to các gai rau", "Do các nguyên bào nuôi phát triển quá nhanh, các gai rau không còn tổ chức liên kết và mạch máu, phình to thành những bọc nước", "Là một bệnh lý ác tính của các gai rau", "Do phôi thai chết và tiêu đi, chỉ còn nước trong túi phôi"], answer: "Do các nguyên bào nuôi phát triển quá nhanh, các gai rau không còn tổ chức liên kết và mạch máu, phình to thành những bọc nước", explanation: "Đây là mô tả chính xác về cơ chế bệnh sinh của thai trứng: sự tăng sinh quá mức của nguyên bào nuôi và sự thoái hóa, phù nề của mô đệm gai nhau, mất đi các mạch máu nuôi dưỡng, tạo thành các túi chứa dịch." },
+            { question: "Các yếu tố thuận lợi sau đây cho bệnh thai trứng đều đúng, ngoại trừ:", options: ["Có rối loạn nhiễm sắc thể", "Bệnh di truyền", "Thiếu dinh dưỡng, suy giảm miễn dịch", "Đẻ nhiều, đẻ dầy khi tuổi mẹ < 20 và > 40"], answer: "Bệnh di truyền", explanation: "Thai trứng là do bất thường trong quá trình thụ tinh (liên quan đến nhiễm sắc thể), không phải là bệnh di truyền theo quy luật Mendel. Các yếu tố khác như dinh dưỡng, tuổi tác, tiền sử thai trứng đều là yếu tố nguy cơ." },
+            { question: "Chọn câu sai về thai trứng:", options: ["Thường nồng độ hPL (human placental lactogen) cao bất thường", "Đặc điểm mô học là các gai rau không còn tổ chức liên kết và mạch máu", "Tỉ lệ ở các nước Đông Nam Á cao hơn ở các nước châu Âu", "Một trong những yếu tố thuận lợi là dinh dưỡng thiếu chất đạm"], answer: "Thường nồng độ hPL (human placental lactogen) cao bất thường", explanation: "Trong thai trứng, các nguyên bào nuôi tăng sinh và sản xuất rất nhiều hCG, nhưng lại sản xuất rất ít hoặc không sản xuất hPL. Do đó, nồng độ hPL thường rất thấp hoặc không có, đây là một dấu hiệu để phân biệt với thai thường." },
+            { question: "Sau khi đã nạo hút sạch trứng, lịch theo dõi hCG đến khi âm tính là:", options: ["Định lượng hCG 1 tuần / lần", "Định lượng hCG 2 tuần / lần", "Định lượng hCG 3 tuần / lần", "Định lượng hCG 4 tuần / lần"], answer: "Định lượng hCG 1 tuần / lần", explanation: "Sau nạo hút, nồng độ hCG cần được theo dõi chặt chẽ hàng tuần để đánh giá sự thoái triển của bệnh. Việc theo dõi hàng tuần giúp phát hiện sớm các trường hợp hCG không giảm hoặc tăng trở lại, là dấu hiệu của bệnh lý nguyên bào nuôi tồn tại." },
+            { question: "Sau nạo hút trứng, có khả năng biến chứng ác tính khi nồng độ hCG:", options: ["Giảm xuống nhưng không trở về âm tính .", "Giảm xuống rồi tăng trở lại mà loại trừ có thai", "Giảm xuống âm tính rồi tăng trở lại mà loại trừ có thai", "Cả A,B,C đều đúng"], answer: "Cả A,B,C đều đúng", explanation: "Tất cả các tình huống trên (hCG giảm chậm, đi ngang hoặc tăng trở lại sau khi đã giảm) đều là những dấu hiệu bất thường, gợi ý sự tồn tại của mô nguyên bào nuôi hoạt động và có nguy cơ tiến triển thành thai trứng xâm lấn hoặc ung thư." },
+            { question: "Chửa trứng bán phần là:", options: ["Khi các tổ chức trứng chỉ chiếm 1 phần buồng tử cung", "Khi bên cạnh các nang trứng còn thấy tổ chức rau bình thường", "Một phần nang trứng chứa dịch loãng, một phần chứa máu", "Khi nang trứng có kèm theo một nang hoàng tuyến", "Khi nang trứng có kèm theo hai nang hoàng tuyến hai bên"], answer: "Khi bên cạnh các nang trứng còn thấy tổ chức rau bình thường", explanation: "Đây là định nghĩa cốt lõi của thai trứng bán phần. Sự hiện diện của cả mô trứng và mô nhau thai bình thường là đặc điểm giải phẫu bệnh đặc trưng." },
+            { question: "Chọn câu sai về yếu tố nguy cơ của chửa trứng là:", options: ["Điều kiện kinh tế thấp kém.", "Tuổi > 40 hoặc < 20.", "Tiền sử cao huyết áp.", "Chế độ ăn thiếu acide folic."], answer: "Tiền sử cao huyết áp.", explanation: "Cao huyết áp (tiền sản giật) có thể là một triệu chứng của thai trứng do nồng độ hCG quá cao, nhưng không phải là yếu tố nguy cơ gây ra bệnh. Các yếu tố nguy cơ bao gồm điều kiện kinh tế xã hội, tuổi tác và dinh dưỡng." },
+            { question: "Chẩn đoán chửa trứng khi định lượng β HCG:", options: ["Tăng cao 10 000 đv quốc tế.", "Tăng cao 50 000 đv quốc tế.", "Tăng cao 40 000 đv quốc tế.", "Tăng cao 30 000 đv quốc tế."], answer: "Tăng cao 50 000 đv quốc tế.", explanation: "Mặc dù không có một ngưỡng hCG tuyệt đối, nồng độ hCG trong thai trứng thường tăng rất cao, thường trên 100.000 mIU/mL. Trong các lựa chọn, mức 50.000 đã là một con số rất đáng ngờ và cần phải tầm soát kỹ." },
+            { question: "Trong thai trứng, biến chứng nguy hiểm đến tính mạng bệnh nhân là:", options: ["Mẹ mệt do nghén nặng.", "Tử cung căng quá mức.", "Băng huyết do sẩy trứng.", "Ung thư nguyên bào nuôi."], answer: "Băng huyết do sẩy trứng.", explanation: "Sự bong tróc của các túi trứng khỏi thành tử cung có thể gây chảy máu ồ ạt, dẫn đến sốc mất máu và tử vong nếu không được cấp cứu kịp thời. Đây là biến chứng cấp tính và nguy hiểm nhất." },
+            { question: "Sau hút trứng, yếu tố quan trọng nhất để đánh giá và tiên lượng bệnh nhân là:", options: ["Nồng độ hCG.", "Thể tích tử cung.", "Nồng độ estradiol.", "Nang hoàng tuyến."], answer: "Nồng độ hCG.", explanation: "Diễn tiến của nồng độ β-hCG sau hút trứng là chỉ số vàng để theo dõi sự thoái triển của bệnh, phát hiện sớm các biến chứng ác tính và quyết định thái độ điều trị tiếp theo." },
+            { question: "Bệnh nguyên bào nuôi có những đặc điểm sau, ngoại trừ:", options: ["Là sự bất thường của sự tăng sinh nguyên bào có liên quan đến thai kỳ.", "Sự phân loại chủ yếu dựa vào tiêu chuẩn mô học.", "Theo phân loại giải phẫu bệnh, bệnh gồm: thai trứng và những u nguyên bào nuôi do thai.", "Bệnh không phát sinh từ tế bào mầm nhỏ."], answer: "Bệnh không phát sinh từ tế bào mầm nhỏ.", explanation: "Bệnh nguyên bào nuôi (Gestational Trophoblastic Disease) phát sinh từ các nguyên bào nuôi của thai kỳ (tế bào lá nuôi), chứ không phải từ tế bào mầm (germ cell) của buồng trứng." },
+            { question: "Dấu hiệu lâm sàng thường gặp nhất trong thai trứng là:", options: ["Ra máu âm đạo kéo dài ở tuổi thai 3 tháng đầu.", "Nghén nặng.", "Tử cung to hơn tuổi thai.", "Tình trạng thiếu máu."], answer: "Ra máu âm đạo kéo dài ở tuổi thai 3 tháng đầu.", explanation: "Ra máu âm đạo (rong huyết) là triệu chứng gặp ở trên 90% trường hợp, thường là lý do chính khiến bệnh nhân đến khám trong tam cá nguyệt đầu tiên." },
+            { question: "Ung thư nguyên bào nuôi là một u nguyên phát của:", options: ["Màng rụng.", "Tế bào nuôi.", "Cơ tử cung.", "Những tế bào sinh dục không biệt hoá."], answer: "Tế bào nuôi.", explanation: "Ung thư nguyên bào nuôi (Choriocarcinoma) là một khối u ác tính phát sinh từ sự biến đổi của các nguyên bào nuôi (hợp bào nuôi và đơn bào nuôi) của nhau thai." },
+            { question: "Dấu hiệu lâm sàng phổ biến của thai trứng là:", options: ["Mệt mỏi", "Thiếu máu", "Nhiễm độc thai nghén", "Nôn ói kéo dài"], answer: "Nôn ói kéo dài", explanation: "Nghén nặng, nôn ói nhiều và kéo dài là triệu chứng phổ biến do nồng độ β-hCG tăng quá cao, cao hơn nhiều so với thai kỳ bình thường." },
+            { question: "Triệu chứng hay gặp nhất của thai trứng:", options: ["Thai không máy", "Bụng to nhanh", "Rong huyết", "Trễ kinh"], answer: "Rong huyết", explanation: "Rong huyết là triệu chứng thường gặp nhất và xuất hiện sớm nhất. Máu có thể có màu nâu đen hoặc đỏ tươi, ra rỉ rả, không liên tục." },
+            { question: "Tỷ lệ thai trứng diễn tiến theo hướng lành tính là:", options: ["30%", "50%", "60%", "80%"], answer: "80%", explanation: "Đa số các trường hợp (khoảng 80%) sẽ khỏi bệnh sau khi nạo hút sạch mô trứng. Chỉ một phần nhỏ (khoảng 20%) tiến triển thành bệnh nguyên bào nuôi tồn tại." },
+            { question: "Bệnh lý nào sau đây SAI khi chẩn đoán phân biệt với thai trứng có ra huyết:", options: ["Dọa sẩy thai", "Thai ngoài tử cung", "Nhau tiền đạo", "U xơ tử cung to xuất huyết"], answer: "Nhau tiền đạo", explanation: "Nhau tiền đạo thường gây ra huyết trong 3 tháng cuối của thai kỳ, trong khi thai trứng thường gây ra huyết trong 3 tháng đầu. Do đó, đây không phải là chẩn đoán phân biệt chính trong giai đoạn sớm." },
+            { question: "Biến chứng sau đây không gặp sau nạo thai trứng:", options: ["K tế bào nuôi", "Nhiễm khuẩn", "Hội chứng Shehan", "Thai trứng xâm lấn"], answer: "Hội chứng Shehan", explanation: "Hội chứng Sheehan là tình trạng suy tuyến yên sau sinh do hoại tử tuyến yên vì mất máu nặng trong lúc sinh. Nó không phải là biến chứng trực tiếp của việc nạo thai trứng, dù băng huyết do sẩy trứng có thể là một yếu tố nguy cơ." },
+            { question: "hCG là xét nghiệm cơ bản để theo dõi và tiên lượng sau nạo thai trứng.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "β-hCG là một chất chỉ điểm khối u (tumor marker) rất nhạy và đặc hiệu cho bệnh nguyên bào nuôi. Việc theo dõi nồng độ của nó là bắt buộc để đánh giá đáp ứng điều trị và phát hiện tái phát." },
+            { question: "hCG cần làm 15 ngày/1 lần sau nạo trứng cho đến khi âm tính.", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Phác đồ chuẩn là theo dõi hCG mỗi 1-2 tuần/lần cho đến khi âm tính. Khoảng thời gian 15 ngày là quá dài, có thể bỏ sót những trường hợp bệnh tiến triển." },
+            { question: "Nang hoàng tuyến thường không biến mất sau nạo trứng.", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Nang hoàng tuyến được hình thành do sự kích thích của nồng độ hCG rất cao. Sau khi nạo trứng và nồng độ hCG giảm xuống, các nang này sẽ tự thoái triển và biến mất sau khoảng 8-12 tuần." },
+            { question: "Thai trứng có thể nhầm với: Đa ối", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Tử cung to hơn tuổi thai trong chửa trứng có thể gây nhầm lẫn. Tuy nhiên, siêu âm sẽ phân biệt rõ ràng hình ảnh 'bão tuyết' của thai trứng với hình ảnh nhiều nước ối của đa ối." },
+            { question: "Thai trứng có thể nhầm với: Đa thai", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Cả hai tình trạng đều có thể gây tử cung to hơn tuổi thai và nồng độ hCG cao hơn bình thường. Siêu âm là phương tiện chẩn đoán phân biệt quyết định." },
+            { question: "Thai trứng có thể nhầm với: Thai thường doạ sảy", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Cả hai đều có triệu chứng ra máu âm đạo trong 3 tháng đầu. Cần dựa vào khám lâm sàng (kích thước tử cung), định lượng β-hCG và đặc biệt là siêu âm để chẩn đoán phân biệt." },
+            { question: "Thai trứng có thể nhầm với: Rau bong non", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Rau bong non là biến chứng của 3 tháng cuối thai kỳ, với triệu chứng đau bụng đột ngột, tử cung co cứng. Nó không nằm trong chẩn đoán phân biệt của thai trứng ở 3 tháng đầu." },
+            { question: "Thai trứng có thể nhầm với: Thai chết lưu", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Thai chết lưu cũng có thể gây ra máu âm đạo và không nghe được tim thai. Tuy nhiên, trong thai chết lưu, tử cung thường nhỏ hơn tuổi thai và hCG giảm, ngược lại với thai trứng." },
+            { question: "Xét nghiệm thường dùng theo dõi sau nạo trứng để phát hiện biến chứng Chorio là: Công thức máu", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Công thức máu dùng để đánh giá tình trạng thiếu máu, không dùng để phát hiện ung thư nguyên bào nuôi (Chorio)." },
+            { question: "Xét nghiệm thường dùng theo dõi sau nạo trứng để phát hiện biến chứng Chorio là: Định lượng Protein niệu", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Protein niệu là dấu hiệu của tiền sản giật, có thể gặp trong thai trứng nhưng không dùng để theo dõi biến chứng ung thư." },
+            { question: "Xét nghiệm thường dùng theo dõi sau nạo trứng để phát hiện biến chứng Chorio là: Chụp Xq phổi", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Ung thư nguyên bào nuôi (Chorio) di căn thường gặp nhất đến phổi. Chụp X-quang phổi là xét nghiệm thường quy để tầm soát di căn khi nghi ngờ bệnh tiến triển ác tính." },
+            { question: "Xét nghiệm thường dùng theo dõi sau nạo trứng để phát hiện biến chứng Chorio là: Định lương HCG trong nước tiểu", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Định lượng hCG (trong máu hoặc nước tiểu) là xét nghiệm quan trọng nhất để theo dõi. Sự tăng trở lại của hCG sau khi đã giảm là dấu hiệu nghi ngờ biến chứng Chorio." },
+            { question: "Xét nghiệm thường dùng theo dõi sau nạo trứng để phát hiện biến chứng Chorio là: Siêu âm tử cung", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Siêu âm giúp đánh giá sự thoái triển của tử cung và phát hiện các nhân thai trứng xâm lấn vào cơ tử cung, một dạng của bệnh nguyên bào nuôi tồn tại." },
+             // II. Câu hỏi mức độ hiểu
+            { question: "Chọn câu SAI, triệu chứng lâm sàng của thai trứng là:", options: ["Cao huyết áp.", "U buồng trứng 2 bên to, đặc.", "Cường giáp.", "Tử cung to hơn tuổi thai.", "Không thấy cử động thai."], answer: "U buồng trứng 2 bên to, đặc.", explanation: "Nang hoàng tuyến trong thai trứng là các nang chứa dịch, thành mỏng, có nhiều vách, không phải là khối u đặc." },
+            { question: "Mục đích của phân loại thai trứng nguy cơ cao là:", options: ["Hút nạo nếu còn muốn duy trì khả năng sinh sản.", "Cắt tử cung nếu bệnh nhân đủ con hay lớn tuổi.", "Điều trị hóa chất dự phòng.", "Theo dõi beta hCG 5 ngày/ lần .", "Theo dõi thoái triển của nang hoàng tuyến"], answer: "Điều trị hóa chất dự phòng.", explanation: "Bệnh nhân được xếp vào nhóm nguy cơ cao có khả năng tiến triển thành bệnh lý ác tính cao hơn. Do đó, hóa trị dự phòng có thể được cân nhắc ở nhóm này để giảm nguy cơ biến chứng." },
+            { question: "Điều trị hóa chất dự phòng thai trứng nguy cơ cao:", options: ["Dùng MTX đơn thuần.", "Dùng MTX - FA.", "Actinomycin D và MTX.", "EMA", "Cyclophosphamid"], answer: "Dùng MTX - FA.", explanation: "Methotrexate (MTX) là hóa chất được lựa chọn hàng đầu. Việc kết hợp với Folic Acid (Leucovorin rescue) giúp giảm các tác dụng phụ của MTX lên các tế bào lành." },
+            { question: "Dấu hiệu lâm sàng nào sau đây thường gặp nhất trong thai trứng:", options: ["Rong huyết.", "Tử cung lớn hơn tuổi thai.", "Nghén nặng.", "Có nang hoàng tuyến.", "Triệu chứng cường giáp."], answer: "Rong huyết.", explanation: "Rong huyết là triệu chứng xuất hiện sớm và phổ biến nhất, gặp ở hầu hết các bệnh nhân chửa trứng." },
+            { question: "Trong chửa trứng sau khi đã hút nạo, yếu tố quan trọng nhất để đánh giá và tiên lượng bệnh là:", options: ["Nồng độ beta hCG trong máu.", "Nồng độ hPL trong máu", "Nồng độ estradiol trong máu.", "Nang hoàng tuyến.", "Hình ảnh chụp buồng tử cung có cản quang."], answer: "Nồng độ beta hCG trong máu.", explanation: "Sự thay đổi của nồng độ β-hCG theo thời gian là yếu tố tiên quyết để theo dõi, tiên lượng và quyết định các bước điều trị tiếp theo." },
+            { question: "Theo dõi sau nạo trứng, chụp phổi cần phải tiến hành:", options: ["Một tháng sau nạo thai trứng.", "Mỗi tháng một lần trong ba tháng đầu.", "Ba tháng một lần.", "Chỉ có chỉ định chụp phổi khi nồng độ hCG còn cao bất thường.", "Chỉ cần chụp trước khi điều trị hoá chất."], answer: "Chỉ có chỉ định chụp phổi khi nồng độ hCG còn cao bất thường.", explanation: "X-quang phổi không cần chụp thường quy cho tất cả bệnh nhân. Nó được chỉ định khi có dấu hiệu nghi ngờ bệnh tiến triển ác tính, chẳng hạn như nồng độ hCG tăng hoặc đi ngang, để tìm kiếm di căn phổi." },
+            { question: "Nguyên nhân của sự xuất hiện nang hoàng tuyến trong chửa trứng:", options: ["Do sự bất thường về nhiễm sắc thể", "Gia tăng receptor với prolactin", "Gia tăng Follicle - stimulating hormmone.", "Gia tăng Lutein - Hormon", "Gia tăng chorionic gonadotropin"], answer: "Gia tăng chorionic gonadotropin", explanation: "Nồng độ hCG (human Chorionic Gonadotropin) quá cao trong máu sẽ kích thích quá mức các nang noãn ở hai buồng trứng, gây ra tình trạng nang hóa hoàng thể, tạo thành các nang hoàng tuyến lớn." },
+            { question: "Chẩn đoán chửa trứng toàn phần trước nạo trứng thường được dựa vào:", options: ["XQ bụng", "Siêu âm", "Citiscanner", "Chụp tử cung vòi trứng.", "MRI."], answer: "Siêu âm", explanation: "Siêu âm là phương tiện chẩn đoán hình ảnh quan trọng nhất, cho thấy hình ảnh đặc trưng 'bão tuyết' hoặc 'tổ ong' trong buồng tử cung và không thấy phôi thai, giúp chẩn đoán xác định trước khi can thiệp." },
+            { question: "Điều trị chửa trứng được lựa chọn đối với sản phu 25 tuổi có thai lần đầu, có kích thước tử cung bằng 16cm.", options: ["Nạo gắp trứng", "Gây chuyển dạ bằng Prostaglandin.", "Hút trứng", "Cắt tử cung toàn phần", "Hoá trị liệu."], answer: "Hút trứng", explanation: "Hút nạo là phương pháp lựa chọn hàng đầu để lấy mô trứng ra khỏi tử cung, đặc biệt ở những phụ nữ trẻ và còn mong muốn có con vì nó ít gây tổn thương cho tử cung nhất." },
+            { question: "Yếu tố nào không phải là yếu tố nguy cơ cao sau chửa trứng:", options: ["Chửa trứng bán phần", "Mẹ >40 tuổi", "HCG>100.000mUI/ml", "Nang hoàng tuyến to 2 bên", "Chiều cao tử cung trước nạo lớn hơn tuổi thai 20 tuần."], answer: "Chửa trứng bán phần", explanation: "Thai trứng bán phần có nguy cơ tiến triển thành ác tính thấp hơn so với thai trứng toàn phần. Do đó, nó không được xếp vào nhóm nguy cơ cao." },
+            { question: "Dấu hiệu nào là dấu hiệu tiến triển tốt sau nạo trứng:", options: ["Tử cung to, nang hoàng tuyến tồn tại dai dẳng", "Xuất hiện nhân di căn âm đạo", "Ra huyết dai dẳng sau nạo trứng", "HCG biến mất nhanh sau 8 tuần", "Có thể xuất hiện nhân di căn ở phổi, não."], answer: "HCG biến mất nhanh sau 8 tuần", explanation: "Sự sụt giảm nhanh chóng và đều đặn của nồng độ hCG về mức âm tính (thường trong vòng 8-12 tuần) là dấu hiệu tốt nhất cho thấy bệnh đang thoái triển hoàn toàn." },
+            { question: "Chọn câu sai về thai trứng:", options: ["Sản phụ thường bị nghén nặng và kéo dài", "Nồng độ beta hCG > 100.000 UI", "Cường giáp có thể gặp", "Đa số sẽ sẩy tự nhiên vào khoảng tuần lễ thứ 10"], answer: "Đa số sẽ sẩy tự nhiên vào khoảng tuần lễ thứ 10", explanation: "Mặc dù sẩy trứng tự nhiên có thể xảy ra, nhưng đa số các trường hợp được chẩn đoán và can thiệp (hút nạo) chủ động trước khi sẩy tự nhiên để tránh các biến chứng như băng huyết." },
+            { question: "Chọn cách xử trí đúng nhất khi đã chẩn đoán chắc chắn thai trứng:", options: ["Nạo hút trứng có chuẩn bị, càng sớm càng tốt", "Làm tại nơi có điệu kiện phẫu thuật,", "Phải gửi Giaỉ phẫu bệnh lý tổ chức nao", "Cả A,B,C đều đúng"], answer: "Cả A,B,C đều đúng", explanation: "Khi đã chẩn đoán xác định, cần tiến hành nạo hút trứng càng sớm càng tốt tại cơ sở y tế có đủ điều kiện phẫu thuật và hồi sức. Toàn bộ bệnh phẩm phải được gửi giải phẫu bệnh để chẩn đoán xác định và tiên lượng." },
+            { question: "Trong thai trứng, cắt tử cung dự phòng khi bệnh nhân, đủ con và:", options: ["Trên 35 tuổi", "Trên 40 tuổi", "Trên 45 tuổi", "Trên 50 tuổi"], answer: "Trên 40 tuổi", explanation: "Cắt tử cung có thể được cân nhắc như một phương pháp điều trị triệt để ở những phụ nữ lớn tuổi (>40 tuổi), đã đủ con và không muốn có thai thêm, đặc biệt ở nhóm nguy cơ cao, để giảm nguy cơ biến chứng ác tính." },
+            { question: "Chửa trứng toàn phần là:", options: ["Khi các tổ chức trứng chiếm toàn bộ buồng tử cung", "Khi các nang trứng chiếm hết buồng tử cung và không thấy tổ chức rau", "Khi hầu hết gai rau biến thành túi nước", "Khi các nang trứng không thông nhau, dính với nhau thành chùm", "Kích thước các nang trứng to nhỏ khác nhau trong buồng tử cung"], answer: "Khi các nang trứng chiếm hết buồng tử cung và không thấy tổ chức rau", explanation: "Định nghĩa này phân biệt rõ thai trứng toàn phần (toàn bộ gai nhau thoái hóa, không có mô rau bình thường) với thai trứng bán phần (có cả mô trứng và mô rau bình thường)." },
+            { question: "Cấu trúc mô học của chửa trứng toàn phần là:", options: ["Có sự thoái hoá nước và phù mô đệm gai rau", "Có sự tăng sinh thượng bì nguyên bào nuôi", "Không có mạch máu trong gai, rau thoái hoá", "Không có mô thai và gai rau", "Có thể có tế bào nuôi dị dạng"], answer: "Không có mô thai và gai rau", explanation: "Đặc điểm mô học kinh điển của thai trứng toàn phần là sự thoái hóa nước của tất cả các gai rau, tăng sinh nguyên bào nuôi và quan trọng là hoàn toàn không có mô thai, phôi hay các mạch máu trong gai rau." },
+            { question: "Khi nạo hút thai trứng, bệnh phẩm cần gửi đi xét nghiệm giải phẫu bệnh là:", options: ["Bọc trứng", "Tổ chức rau thai (nếu có)", "Tổ chức nạo sát với niêm mạc tử cung", "Bọc trứng lẫn tổ chức máu cục", "Tổ chức rau và cả bọc trứng"], answer: "Tổ chức rau và cả bọc trứng", explanation: "Toàn bộ bệnh phẩm nạo ra từ buồng tử cung, bao gồm cả túi trứng và các mô khác, cần được gửi đi để có chẩn đoán mô học chính xác." },
+            { question: "Thời điểm xét nghiệm định lượng beta HCG có giá trị để phát hiện biến chứng Chorio sau nạo thai trứng:", options: ["Ngay sau nạo thai trứng", "Sau nạo thai trứng 2 tuần", "Sau nạo thai trứng 4 tuần", "Sau nạo thai trứng 6 tuần", "Sau nạo thai trứng 8 tuần"], answer: "Sau nạo thai trứng 8 tuần", explanation: "Sau 8 tuần, nồng độ hCG ở hầu hết các ca lành tính đã giảm đáng kể hoặc về âm tính. Nếu tại thời điểm này hCG vẫn còn cao, đi ngang hoặc tăng lên, đó là dấu hiệu mạnh mẽ gợi ý biến chứng ác tính." },
+            { question: "Hướng xử trí khi chẩn đoán xác định thai trứng doạ sảy là:", options: ["Để trứng xảy tự nhiên", "Nạo trứng bằng tay", "Nạo thai trứng bằng thìa sắc", "Đặt Kovac", "Nạo thai trứng bằng máy hút áp lực âm"], answer: "Nạo thai trứng bằng máy hút áp lực âm", explanation: "Hút nạo bằng bơm hút chân không là phương pháp an toàn và hiệu quả nhất để làm sạch buồng tử cung, giúp giảm nguy cơ thủng tử cung và sót mô so với nạo bằng thìa sắc." },
+            { question: "Sau khi hút trứng, yếu tố quan trọng nhất để tiên lượng bệnh là:", options: ["Diễn tiến nồng độ hCG.", "Hình ảnh mô học của mô trứng.", "Nồng độ pregnandiol.", "Nồng độ estriol."], answer: "Hình ảnh mô học của mô trứng.", explanation: "Kết quả giải phẫu bệnh lý cung cấp thông tin tiên lượng ban đầu quan trọng, giúp phân loại nguy cơ cao hay thấp. Ví dụ, thai trứng toàn phần có nguy cơ ác tính hóa cao hơn thai trứng bán phần." },
+            { question: "Thai trứng có những đặc điểm sau, ngoại trừ:", options: ["Thường kèm theo nồng độ HPL (human placental lactogen) cao bất thường.", "Đặc điểm mô học là các gai rau không còn tổ chức liên kết và mạch máu bình thường.", "Tỷ lệ ở các nước Đông Nam á cao hơn ở các nước Châu Âu.", "Có liên quan đến bất thường về nhiễm sắc thể."], answer: "Thường kèm theo nồng độ HPL (human placental lactogen) cao bất thường.", explanation: "Ngược lại, nồng độ hPL trong thai trứng thường rất thấp hoặc không thể phát hiện được, vì mô trứng không sản xuất hormone này. Đây là một đặc điểm giúp phân biệt với thai kỳ bình thường." },
+            { question: "Thai trứng nguy cơ cao khi có triệu chứng:", options: ["Nghén nặng", "Chảy máu âm đạo.", "Nang hoàng tuyến tồn tại kéo dài sau hút trứng.", "Lượng hCG tăng trước khi hút trứng."], answer: "Nang hoàng tuyến tồn tại kéo dài sau hút trứng.", explanation: "Sự tồn tại dai dẳng của nang hoàng tuyến phản ánh nồng độ hCG vẫn còn cao, là một dấu hiệu cho thấy bệnh chưa thoái triển hoàn toàn và có nguy cơ cao tiến triển xấu." },
+            { question: "Thai trứng xâm lấn thường xảy ra:", options: ["Sau thai ngoài tử cung.", "Sau đẻ thường.", "Sau sảy thai.", "Sau thai trứng."], answer: "Sau thai trứng.", explanation: "Thai trứng xâm lấn là một biến chứng trực tiếp của thai trứng, xảy ra khi các nguyên bào nuôi ăn sâu vào lớp cơ tử cung. Nó là một dạng của bệnh nguyên bào nuôi tồn tại sau thai trứng." },
+            { question: "Sự khác biệt chủ yếu giữa ung thư nguyên bào nuôi và chửa trứng xâm lấn về cấu trúc mô học là:", options: ["Có sự thoái hoá nước và phù mô đệm gai rau.", "Tế bào nuôi tăng sản ít hơn, khu trú và ít dị dạng.", "Có hình ảnh nguyên bào nuôi ăn sâu vào cơ tử cung và mạch máu không có gai rau.", "Có tế bào dị dạng."], answer: "Có hình ảnh nguyên bào nuôi ăn sâu vào cơ tử cung và mạch máu không có gai rau.", explanation: "Thai trứng xâm lấn vẫn còn cấu trúc gai rau ăn vào cơ tử cung. Trong khi đó, ung thư nguyên bào nuôi (Choriocarcinoma) chỉ bao gồm các đám nguyên bào nuôi ác tính xâm lấn mà không còn cấu trúc gai rau." },
+            { question: "Vị trí di căn hay gặp nhất của ung thư nguyên bào nuôi là:", options: ["Âm đạo.", "Phổi.", "Gan.", "Buồng trứng."], answer: "Phổi.", explanation: "Ung thư nguyên bào nuôi di căn theo đường máu, và phổi là cơ quan đầu tiên trong vòng tuần hoàn mà các tế bào ung thư đi qua, do đó đây là vị trí di căn phổ biến nhất." },
+            { question: "Chẩn đoán chắc chắn một tình trạng thai trứng khi:", options: ["Tử cung lớn hơn tuổi thai", "Khám thấy mô trứng trôi ra khỏi cổ tử cung", "Siêu âm có hình ảnh bảo tuyết", "Định lượng beta HCG > 100.000 UI"], answer: "Khám thấy mô trứng trôi ra khỏi cổ tử cung", explanation: "Đây là dấu hiệu 'bắt tại trận', là bằng chứng không thể chối cãi của thai trứng. Các dấu hiệu khác như siêu âm hay hCG cao chỉ là dấu hiệu gợi ý mạnh." },
+            { question: "Chọn câu SAI trong những câu sau đây về thai trứng:", options: ["Tỷ lệ cường giáp khoảng 30 %", "80 - 90 % tiến triển tốt sau nạo trứng", "Xuất độ ở các nước Đông Nam Á cao hơn Châu Âu", "Có thể có nồng độ hCG trong máu không cao"], answer: "Tỷ lệ cường giáp khoảng 30 %", explanation: "Triệu chứng cường giáp lâm sàng chỉ gặp trong khoảng 7-10% các trường hợp, mặc dù xét nghiệm chức năng tuyến giáp có thể bất thường ở tỷ lệ cao hơn. Con số 30% là quá cao." },
+            { question: "Biến chứng nào sau đây hay gặp nhất khi nạo thai trứng:", options: ["Nhiễm khuẩn", "Thủng tử cung", "Biến thành thai trứng xâm lấn", "Biến thành ung thư tế bào nuôi"], answer: "Thủng tử cung", explanation: "Thành tử cung trong thai trứng rất mềm và nhão do ảnh hưởng của nội tiết và sự căng giãn quá mức, do đó nguy cơ bị thủng trong quá trình nạo hút cao hơn so với nạo thai thường." },
+            { question: "Trong trường hợp thai trứng thì:", options: ["hCG tăng và hPL tăng", "hCG tăng và hPL giảm", "hCG giảm và hPL tăng", "hCG giảm và hPL giảm"], answer: "hCG tăng và hPL giảm", explanation: "Đây là đặc điểm sinh hóa đặc trưng: nồng độ hCG tăng rất cao do sự tăng sinh của nguyên bào nuôi, trong khi nồng độ hPL (do hợp bào nuôi trưởng thành tiết ra) lại rất thấp." },
+            { question: "Sau nạo trứng tử cung giảm nhanh kích thước trong vòng 5- 6 ngày.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Sau khi mô trứng được lấy ra, tử cung sẽ co hồi nhanh chóng, kích thước giảm rõ rệt trong tuần đầu tiên." },
+            { question: "hCG trở về bình thường khoảng 12 tuần sau nạo trứng.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Thời gian trung bình để hCG trở về âm tính sau nạo hút thai trứng lành tính là khoảng 9-12 tuần." },
+            { question: "Thai trứng có thể gây biến chứng sau: Băng huyết", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Băng huyết có thể xảy ra trong lúc sẩy trứng tự nhiên hoặc trong và sau khi nạo hút, đây là biến chứng cấp tính nguy hiểm nhất." },
+            { question: "Thai trứng có thể gây biến chứng sau: Thủng tử cung", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Thủng tử cung là biến chứng của thủ thuật nạo hút trứng chứ không phải là biến chứng tự nhiên của bệnh thai trứng." },
+            { question: "Thai trứng có thể gây biến chứng sau: Xoắn nang hoàng tuyến", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Các nang hoàng tuyến lớn do hCG kích thích có thể bị xoắn cuống, gây ra triệu chứng đau bụng cấp, là một biến chứng cần can thiệp ngoại khoa." },
+            { question: "Thai trứng có thể gây biến chứng sau: Vỡ nang hoàng thể", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Biến chứng là vỡ nang hoàng tuyến (theca-lutein cyst), không phải nang hoàng thể (corpus luteum cyst) của một chu kỳ kinh nguyệt bình thường." },
+            { question: "Thai trứng có thể gây biến chứng sau: Chorio", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Chorio (Ung thư nguyên bào nuôi - Choriocarcinoma) là biến chứng ác tính muộn đáng sợ nhất của thai trứng." },
+            // III. Câu hỏi mức độ phân tích, áp dụng
+            { question: "Chọn câu SAI, nang hoàng tuyến là nang:", options: ["Cơ năng do kích thích của hCG.", "Nếu to có thể chọc hút qua siêu âm hay nội soi.", "Chỉ cần điều trị nội khoa khi xoắn hay vỡ", "Thường trở lại kích thước bình thường sau 8-10 tuần.", "Gặp ở một hay hai bên buồng trứng."], answer: "Chỉ cần điều trị nội khoa khi xoắn hay vỡ", explanation: "Nang hoàng tuyến là nang cơ năng, sẽ tự thoái triển khi nồng độ hCG giảm. Can thiệp phẫu thuật (nội soi hoặc mổ hở) chỉ được chỉ định khi có biến chứng cấp tính như xoắn hoặc vỡ nang gây chảy máu trong ổ bụng, không thể điều trị nội khoa." },
+            { question: "Chọn câu đúng nhất về chửa trứng:", options: ["Do mô liên kết trong gai rau phát triển quá mức làm phình to các gai rau.", "Do các nguyên bào nuôi phát triển quá nhanh, các gai rau không còn mô liên kết và mạch máu, phình to thành những túi nước.", "Do hiện tượng cương tụ và tăng sinh mạch máu trong gai rau.", "Do phôi thai chết và tiêu đi chỉ còn nước trong túi phôi."], answer: "Do các nguyên bào nuôi phát triển quá nhanh, các gai rau không còn mô liên kết và mạch máu, phình to thành những túi nước.", explanation: "Đây là định nghĩa chính xác nhất về mặt mô học và bệnh sinh của thai trứng, nhấn mạnh vai trò của sự tăng sinh nguyên bào nuôi và thoái hóa gai nhau." },
+            { question: "Câu trả lời nào sau đây là sai khi nói về chửa trứng:", options: ["Là một bệnh bắt nguồn từ thai nghén.", "Phần lớn, là một dạng ác tính của nguyên bào nuôi do thai nghén.", "Có thể có biến chứng: nhiễm độc, nhiểm trùng, xuất huyết.", "Tỷ lệ biến chứng thành ung thư tế bào nuôi khá cao 20 -25%.", "Tái phát ở các lần có thai sau."], answer: "Phần lớn, là một dạng ác tính của nguyên bào nuôi do thai nghén.", explanation: "Phần lớn (khoảng 80%) thai trứng là bệnh lý lành tính và sẽ khỏi hoàn toàn sau khi nạo hút. Chỉ có khoảng 20% các trường hợp có thể tiến triển thành bệnh lý ác tính (thai trứng xâm lấn hoặc ung thư nguyên bào nuôi)." },
+            { question: "Chọn câu trả lời đúng về chửa trứng:", options: ["Chửa trứng toàn phần là do sự kết hợp giữa 2 tinh trùng với một tế bào noãn bình thường.", "Chửa trứng toàn phần là do sự thụ tinh của một noãn không nhân với một tinh trùng chứa nhiễm sắc thể X nhân đôi", "Nhiễm sắc đồ XX của chửa trứng toàn phần có nguồn gốc 50% từ cha và 50% từ mẹ.", "94% chửa trứng toàn phần có nhiễm sác thể giới tính là XY.", "Khả năng trở thành ác tính của chửa trứng bán phần cao hơn chửa trứng toàn phần.", "Tỷ lệ chửa trứng toàn phần ở các vùng khác nhau trên thế giới không có sự khác biệt rõ."], answer: "Chửa trứng toàn phần là do sự thụ tinh của một noãn không nhân với một tinh trùng chứa nhiễm sắc thể X nhân đôi", explanation: "Thai trứng toàn phần có bộ NST 46,XX, trong đó tất cả vật chất di truyền đều có nguồn gốc từ người cha. Cơ chế là do một tinh trùng 23,X thụ tinh cho một noãn không có nhân, sau đó tự nhân đôi tạo thành 46,XX." },
+            { question: "Chọn câu trả lời đúng nhất: Thuốc ngừa thai có thể xử dụng trong thời gian theo dõi sau nạo trứng vì:", options: ["Làm giảm và biến mất nhanh HCG", "Ngăn cản sự xuất hiện của HCG", "Làm tăng cao nồng độ HCG", "Không ảnh hưởng tới nồng độ của HCG", "Ngăn cản sự phát triển nạng hoàng tuyến"], answer: "Không ảnh hưởng tới nồng độ của HCG", explanation: "Thuốc ngừa thai đường uống (đặc biệt là loại phối hợp) được khuyến cáo sử dụng để ngừa thai hiệu quả trong thời gian theo dõi sau nạo trứng. Chúng không gây ảnh hưởng đến sự thoái triển tự nhiên của nồng độ β-hCG, giúp việc theo dõi bệnh chính xác hơn." },
+            { question: "Khi so sánh nồng độ Estrogen nước tiểu trong thai thường và thai trứng ta thấy:", options: ["Estron, Estradiol và Estriol trong thai trứng đều thấp hơn trong thai thường", "Estron, Estradiol và Estriol trong thai trứng đều cao hơn trong thai thường", "Estron, Estradiol trong thai trứng cao hơn trong thai thường - Estriol thì ngược lại", "Estron, Estradiol trong thai trứng thấp hơn trong thai thường - Estriol thì ngược lại"], answer: "Estron, Estradiol và Estriol trong thai trứng đều thấp hơn trong thai thường", explanation: "Trong thai trứng, do không có sự tồn tại của thai nhi và tuyến thượng thận của thai, nên không có đủ tiền chất để tổng hợp Estriol. Do đó, nồng độ của tất cả các loại Estrogen đều thấp hơn so với một thai kỳ bình thường cùng tuổi thai." },
+        ];
+
+
+        const quizForm = document.getElementById('quiz-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const quizWrapper = document.getElementById('quiz-wrapper');
+        const resultsWrapper = document.getElementById('results-wrapper');
+        const scoreText = document.getElementById('score-text');
+        const resultsDetails = document.getElementById('results-details');
+        const topContainer = document.getElementById('top-container');
+
+        let userAnswers = {};
+
+        function loadQuiz() {
+            let quizHtml = '';
+            quizData.forEach((q, index) => {
+                quizHtml += `
+                    <div class="mb-8">
+                        <p class="font-semibold text-lg mb-4">${index + 1}. ${q.question}</p>
+                        <div class="space-y-3">
+                `;
+                q.options.forEach((option) => {
+                    quizHtml += `
+                        <label class="quiz-option">
+                            <input type="radio" name="question${index}" value="${option}">
+                            <span>${option}</span>
+                        </label>
+                    `;
+                });
+                quizHtml += `</div></div>`;
+            });
+            quizForm.innerHTML = quizHtml;
+        }
+
+        function showResults() {
+            let score = 0;
+            quizData.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                userAnswers[index] = selectedOption ? selectedOption.value : null;
+                if (userAnswers[index] === q.answer) {
+                    score++;
+                }
+            });
+
+            scoreText.textContent = `Bạn đã trả lời đúng ${score} trên ${quizData.length} câu`;
+            
+            let resultsHtml = '';
+            quizData.forEach((q, index) => {
+                resultsHtml += `
+                    <div class="mb-8 p-4 border border-gray-200 rounded-lg">
+                        <p class="font-semibold text-lg mb-4">${index + 1}. ${q.question}</p>
+                        <div class="space-y-3">
+                `;
+                q.options.forEach((option) => {
+                    let optionClass = '';
+                    let isUserChoice = userAnswers[index] === option;
+                    
+                    if (option === q.answer) {
+                        optionClass = 'correct-answer'; // Correct answer
+                    } else if (isUserChoice && option !== q.answer) {
+                        optionClass = 'incorrect-answer'; // User's incorrect choice
+                    }
+
+                    resultsHtml += `
+                        <div class="quiz-option ${optionClass} ${isUserChoice ? 'user-choice' : ''}">
+                           ${option}
+                        </div>
+                    `;
+                });
+                 resultsHtml += `
+                    <div class="mt-4 p-3 bg-gray-100 rounded-md">
+                        <p class="text-sm font-semibold">Đáp án đúng: <span class="text-green-600">${q.answer}</span></p>
+                        <p class="text-sm text-gray-600 mt-1"><b>Giải thích:</b> ${q.explanation || 'Chưa có giải thích cho câu này.'}</p>
+                    </div>
+                `;
+                resultsHtml += `</div></div>`;
+            });
+            resultsDetails.innerHTML = resultsHtml;
+
+            quizWrapper.classList.add('hidden');
+            resultsWrapper.classList.remove('hidden');
+            topContainer.scrollIntoView();
+        }
+
+        function retryQuiz() {
+            userAnswers = {};
+            resultsWrapper.classList.add('hidden');
+            quizWrapper.classList.remove('hidden');
+            loadQuiz();
+            topContainer.scrollIntoView();
+        }
+
+        submitBtn.addEventListener('click', showResults);
+        retryBtn.addEventListener('click', retryQuiz);
+        
+        // Initial load
+        loadQuiz();
+    </script>
+</body>
+</html>
+
